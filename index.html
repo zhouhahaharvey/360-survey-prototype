@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>360调研系统 - 原型导航</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --gray-50: #f9fafb;
+            --gray-800: #1f2937;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .header p {
+            color: #6b7280;
+        }
+        
+        .section {
+            margin-bottom: 2rem;
+        }
+        
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .link-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+        
+        .link-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            border: 1px solid #e5e7eb;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        
+        .link-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .link-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.375rem;
+        }
+        
+        .link-card p {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin: 0;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            margin-top: 0.75rem;
+        }
+        
+        .tag-admin { background: #dbeafe; color: #1e40af; }
+        .tag-respondent { background: #d1fae5; color: #065f46; }
+        .tag-public { background: #f3e8ff; color: #6b21a8; }
+        
+        .recommended-flow {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+        
+        .flow-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .flow-steps {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .flow-step {
+            padding: 0.5rem 1rem;
+            background: var(--gray-50);
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+        
+        .flow-arrow {
+            color: var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔷 360调研系统原型</h1>
+            <p>点击卡片查看各页面原型，建议按下方推荐流程体验</p>
+        </div>
+
+        <div class="recommended-flow">
+            <div class="flow-title">👇 推荐体验流程</div>
+            <div class="flow-steps">
+                <span class="flow-step">1. 仪表盘</span>
+                <i class="bi bi-arrow-right flow-arrow"></i>
+                <span class="flow-step">2. 批量发起</span>
+                <i class="bi bi-arrow-right flow-arrow"></i>
+                <span class="flow-step">3. 企微消息</span>
+                <i class="bi bi-arrow-right flow-arrow"></i>
+                <span class="flow-step">4. 待办列表</span>
+                <i class="bi bi-arrow-right flow-arrow"></i>
+                <span class="flow-step">5. 批量填写</span>
+                <i class="bi bi-arrow-right flow-arrow"></i>
+                <span class="flow-step">6. 成就中心</span>
+            </div>
+        </div>
+
+        <!-- Admin Pages -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="bi bi-person-workspace"></i>
+                管理端 (HRBP使用)
+            </h2>
+            <div class="link-grid">
+                <a href="admin/dashboard.html" class="link-card">
+                    <h3>仪表盘</h3>
+                    <p>数据统计、快捷入口、进行中的调研</p>
+                    <span class="tag tag-admin">管理端</span>
+                </a>
+                <a href="admin/create-survey-step1.html" class="link-card">
+                    <h3>发起调研 - Step1</h3>
+                    <p>选择评估场景（晋升/转正/新Leader/绩效）</p>
+                    <span class="tag tag-admin">管理端</span>
+                </a>
+                <a href="admin/create-survey-batch.html" class="link-card">
+                    <h3>批量发起调研 ⭐</h3>
+                    <p>一次选择多人，自动识别评估关系</p>
+                    <span class="tag tag-admin">管理端 · 新增</span>
+                </a>
+                <a href="admin/survey-list.html" class="link-card">
+                    <h3>调研列表</h3>
+                    <p>调研管理、进度跟踪、筛选搜索</p>
+                    <span class="tag tag-admin">管理端</span>
+                </a>
+                <a href="admin/reminder-manage.html" class="link-card">
+                    <h3>催办管理 ⭐</h3>
+                    <p>待催办列表、自动催办设置、一键催办</p>
+                    <span class="tag tag-admin">管理端 · 新增</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Respondent Pages -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="bi bi-phone"></i>
+                填写端 (评估人使用 - 移动端)
+            </h2>
+            <div class="link-grid">
+                <a href="respondent/todo-list.html" class="link-card">
+                    <h3>待办列表</h3>
+                    <p>场景化消息卡片，按截止时间排序</p>
+                    <span class="tag tag-respondent">填写端</span>
+                </a>
+                <a href="respondent/batch-survey.html" class="link-card">
+                    <h3>批量填写 ⭐</h3>
+                    <p>单界面填写多人，支持主观题（优点/建议）</p>
+                    <span class="tag tag-respondent">填写端 · 新增</span>
+                </a>
+                <a href="respondent/survey-form.html" class="link-card">
+                    <h3>问卷填写</h3>
+                    <p>分维度展示、主观题（优点/建议）、拒绝填写</p>
+                    <span class="tag tag-respondent">填写端</span>
+                </a>
+                <a href="respondent/success.html" class="link-card">
+                    <h3>提交成功</h3>
+                    <p>激励反馈、贡献数据、分享成就</p>
+                    <span class="tag tag-respondent">填写端</span>
+                </a>
+                <a href="respondent/achievements.html" class="link-card">
+                    <h3>成就中心 ⭐</h3>
+                    <p>积分、徽章、证书、组织贡献</p>
+                    <span class="tag tag-respondent">填写端 · 新增</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Public Pages -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="bi bi-eye"></i>
+                公共页面
+            </h2>
+            <div class="link-grid">
+                <a href="public/wecom-messages.html" class="link-card">
+                    <h3>企微消息预览 ⭐</h3>
+                    <p>符合企微实际能力（文本通知型/图文展示型）</p>
+                    <span class="tag tag-public">新增 · 重要</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid #e5e7eb;">
+            <p style="font-size: 0.875rem; color: #6b7280;">
+                <strong>说明：</strong>
+                <span class="tag tag-admin" style="margin-left: 0.5rem;">管理端</span> HRBP操作界面
+                <span class="tag tag-respondent" style="margin-left: 0.5rem;">填写端</span> 评估人移动端
+                <span class="tag tag-public" style="margin-left: 0.5rem;">新增</span> 本次新增功能
+            </p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>确认发起 - 360调研系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        
+        .sidebar-brand {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-brand i {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--gray-800);
+        }
+        
+        .nav-menu {
+            padding: 1rem 0;
+        }
+        
+        .nav-item {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        .main-content {
+            margin-left: 240px;
+            padding: 2rem;
+        }
+        
+        .page-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        
+        .wizard-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .step-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .step-item.active .step-number {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .step-item.completed .step-number {
+            background: var(--success);
+            color: white;
+        }
+        
+        .step-item.pending .step-number {
+            background: var(--gray-200);
+            color: var(--gray-600);
+        }
+        
+        .step-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .step-item.active .step-label {
+            color: var(--primary);
+        }
+        
+        .step-divider {
+            width: 60px;
+            height: 2px;
+            background: var(--gray-200);
+            margin: 0 1rem;
+        }
+        
+        .step-divider.completed {
+            background: var(--success);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .card-title {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-subtitle {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        /* Summary Section */
+        .summary-section {
+            margin-bottom: 1.5rem;
+        }
+        
+        .summary-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .summary-content {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+        
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        
+        .info-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+        
+        .info-value {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-800);
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid var(--gray-200);
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            margin-top: 0.25rem;
+        }
+        
+        /* Relations Summary */
+        .relation-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .relation-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+        
+        .tag-up { background: #dbeafe; color: #1e40af; }
+        .tag-peer { background: #d1fae5; color: #065f46; }
+        .tag-down { background: #ffedd5; color: #9a3412; }
+        
+        /* Feature Tags */
+        .feature-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .feature-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            background: var(--success);
+            color: white;
+        }
+        
+        .feature-tag.disabled {
+            background: var(--gray-200);
+            color: var(--gray-600);
+        }
+        
+        /* Notice */
+        .notice {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .notice i {
+            color: #d97706;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        .notice-content h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 0.25rem;
+        }
+        
+        .notice-content p {
+            font-size: 0.75rem;
+            color: #a16207;
+            margin: 0;
+        }
+        
+        .card-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--gray-200);
+            color: var(--gray-600);
+        }
+        
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #059669;
+        }
+        
+        /* Success Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2.5rem;
+            text-align: center;
+            max-width: 400px;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        
+        .modal-overlay.show .modal-content {
+            transform: scale(1);
+        }
+        
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+        }
+        
+        .success-icon i {
+            font-size: 2.5rem;
+            color: white;
+        }
+        
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .modal-text {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+            .stats-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-360"></i>
+            <span>360调研系统</span>
+        </div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <i class="bi bi-speedometer2"></i>
+                <span>仪表盘</span>
+            </a>
+            <a href="survey-list.html" class="nav-item">
+                <i class="bi bi-clipboard-check"></i>
+                <span>调研管理</span>
+            </a>
+            <a href="create-survey-step1.html" class="nav-item active">
+                <i class="bi bi-plus-circle"></i>
+                <span>发起调研</span>
+            </a>
+            <a href="templates.html" class="nav-item">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>模板中心</span>
+            </a>
+            <a href="reports.html" class="nav-item">
+                <i class="bi bi-bar-chart"></i>
+                <span>报告中心</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>发起调研</h1>
+            </div>
+        </div>
+
+        <!-- Wizard Steps -->
+        <div class="wizard-steps">
+            <div class="step-item completed">
+                <div class="step-number"><i class="bi bi-check"></i></div>
+                <span class="step-label">选择场景</span>
+            </div>
+            <div class="step-divider completed"></div>
+            <div class="step-item completed">
+                <div class="step-number"><i class="bi bi-check"></i></div>
+                <span class="step-label">导入人员</span>
+            </div>
+            <div class="step-divider completed"></div>
+            <div class="step-item completed">
+                <div class="step-number"><i class="bi bi-check"></i></div>
+                <span class="step-label">配置通知</span>
+            </div>
+            <div class="step-divider completed"></div>
+            <div class="step-item active">
+                <div class="step-number">4</div>
+                <span class="step-label">确认发起</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">确认调研配置</h3>
+                <p class="card-subtitle">请核对以下信息，确认后系统将发送邀请</p>
+            </div>
+            <div class="card-body">
+                <!-- Notice -->
+                <div class="notice">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                    <div class="notice-content">
+                        <h4>发送前确认</h4>
+                        <p>确认发起后，评估邀请将立即发送给 6 位评估人，且无法撤回。如需修改，请先返回上一步。</p>
+                    </div>
+                </div>
+
+                <!-- Scene Info -->
+                <div class="summary-section">
+                    <div class="summary-title">
+                        <i class="bi bi-tag"></i>
+                        评估场景
+                    </div>
+                    <div class="summary-content">
+                        <div class="info-row">
+                            <span class="info-label">场景类型</span>
+                            <span class="info-value" style="color: var(--primary);">🔷 晋升评估</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">评估模板</span>
+                            <span class="info-value">晋升评估标准模板</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">预计用时</span>
+                            <span class="info-value">10-15分钟</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subject Info -->
+                <div class="summary-section">
+                    <div class="summary-title">
+                        <i class="bi bi-person"></i>
+                        被评估人
+                    </div>
+                    <div class="summary-content">
+                        <div class="info-row">
+                            <span class="info-label">姓名</span>
+                            <span class="info-value">张三 (10001)</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">部门/职级</span>
+                            <span class="info-value">技术部 / P7</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Relations -->
+                <div class="summary-section">
+                    <div class="summary-title">
+                        <i class="bi bi-people"></i>
+                        评估关系
+                    </div>
+                    <div class="summary-content">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value">1</div>
+                                <div class="stat-label">上级</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">2</div>
+                                <div class="stat-label">平级</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">3</div>
+                                <div class="stat-label">下级</div>
+                            </div>
+                        </div>
+                        <div class="relation-tags" style="margin-top: 1rem; justify-content: center;">
+                            <span class="relation-tag tag-up">赵经理</span>
+                            <span class="relation-tag tag-peer">李四</span>
+                            <span class="relation-tag tag-peer">王五</span>
+                            <span class="relation-tag tag-down">小明</span>
+                            <span class="relation-tag tag-down">小红</span>
+                            <span class="relation-tag tag-down">小华</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="summary-section">
+                    <div class="summary-title">
+                        <i class="bi bi-gear"></i>
+                        功能配置
+                    </div>
+                    <div class="summary-content">
+                        <div class="feature-tags">
+                            <span class="feature-tag"><i class="bi bi-check"></i> 匿名评估</span>
+                            <span class="feature-tag"><i class="bi bi-check"></i> 自动催办</span>
+                            <span class="feature-tag"><i class="bi bi-check"></i> 允许拒绝</span>
+                            <span class="feature-tag disabled"><i class="bi bi-x"></i> 分批推送</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Deadline -->
+                <div class="summary-section">
+                    <div class="summary-title">
+                        <i class="bi bi-calendar"></i>
+                        截止时间
+                    </div>
+                    <div class="summary-content">
+                        <div class="info-row">
+                            <span class="info-label">填写截止</span>
+                            <span class="info-value">2026年4月15日 18:00</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="info-label">剩余时间</span>
+                            <span class="info-value" style="color: var(--warning);">21天</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer">
+                <button class="btn btn-outline" onclick="history.back()">
+                    <i class="bi bi-arrow-left"></i>
+                    返回修改
+                </button>
+                <button class="btn btn-success" onclick="launchSurvey()">
+                    <i class="bi bi-rocket-takeoff"></i>
+                    确认发起调研
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Success Modal -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-content">
+            <div class="success-icon">
+                <i class="bi bi-check-lg"></i>
+            </div>
+            <h3 class="modal-title">调研发起成功！</h3>
+            <p class="modal-text">
+                已成功发送邀请给 6 位评估人<br>
+                您可以在"调研管理"中查看进度
+            </p>
+            <button class="btn btn-primary" onclick="goToDashboard()" style="width: 100%;">
+                返回仪表盘
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function launchSurvey() {
+            // Show loading/success
+            document.getElementById('successModal').classList.add('show');
+        }
+
+        function goToDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+    </script>
+</body>
+</html>

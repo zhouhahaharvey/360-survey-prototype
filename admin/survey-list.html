@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>调研管理 - 360调研系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        
+        .sidebar-brand {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-brand i {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--gray-800);
+        }
+        
+        .nav-menu {
+            padding: 1rem 0;
+        }
+        
+        .nav-item {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        .main-content {
+            margin-left: 240px;
+            padding: 2rem;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .page-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        
+        .filter-label {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+        
+        .filter-select {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            background: white;
+        }
+        
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 0.5rem 0.75rem 0.5rem 2.5rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 6px;
+            font-size: 0.875rem;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-600);
+        }
+        
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+        }
+        
+        .card-body {
+            padding: 0;
+        }
+        
+        /* Table */
+        .survey-table {
+            width: 100%;
+        }
+        
+        .table-header {
+            display: grid;
+            grid-template-columns: 2fr 100px 120px 100px 140px 80px;
+            gap: 1rem;
+            padding: 0.875rem 1.5rem;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+        
+        .table-row {
+            display: grid;
+            grid-template-columns: 2fr 100px 120px 100px 140px 80px;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--gray-100);
+            align-items: center;
+            transition: background 0.2s;
+        }
+        
+        .table-row:hover {
+            background: var(--gray-50);
+        }
+        
+        .table-row:last-child {
+            border-bottom: none;
+        }
+        
+        /* Survey Info */
+        .survey-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .survey-scene-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        .scene-promotion { background: #dbeafe; }
+        .scene-probation { background: #d1fae5; }
+        .scene-newleader { background: #ffedd5; }
+        .scene-performance { background: #f3e8ff; }
+        
+        .survey-details h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.125rem;
+        }
+        
+        .survey-details p {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            margin: 0;
+        }
+        
+        /* Status Badges */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .status-completed {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-draft {
+            background: #f3f4f6;
+            color: #4b5563;
+        }
+        
+        /* Progress */
+        .progress-cell {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+        
+        .progress-text {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+        
+        .progress-text strong {
+            color: var(--primary);
+        }
+        
+        .progress-bar {
+            width: 80px;
+            height: 6px;
+            background: var(--gray-200);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+        }
+        
+        .progress-fill.high { background: var(--success); }
+        .progress-fill.medium { background: var(--warning); }
+        .progress-fill.low { background: var(--danger); }
+        
+        /* Deadline */
+        .deadline {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+        
+        .deadline.urgent {
+            color: var(--danger);
+            font-weight: 500;
+        }
+        
+        /* Actions */
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            color: var(--gray-600);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .btn-icon:hover {
+            background: var(--gray-50);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 1rem;
+            border-top: 1px solid var(--gray-200);
+        }
+        
+        .page-btn {
+            min-width: 36px;
+            height: 36px;
+            border-radius: 6px;
+            border: 1px solid var(--gray-200);
+            background: white;
+            color: var(--gray-600);
+            font-size: 0.875rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .page-btn:hover, .page-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+        
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        @media (max-width: 1024px) {
+            .table-header, .table-row {
+                grid-template-columns: 2fr 80px 100px 100px 80px;
+            }
+            .table-header > *:nth-child(4),
+            .table-row > *:nth-child(4) {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; padding: 1rem; }
+            .table-header { display: none; }
+            .table-row {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-360"></i>
+            <span>360调研系统</span>
+        </div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <i class="bi bi-speedometer2"></i>
+                <span>仪表盘</span>
+            </a>
+            <a href="#" class="nav-item active">
+                <i class="bi bi-clipboard-check"></i>
+                <span>调研管理</span>
+            </a>
+            <a href="create-survey-step1.html" class="nav-item">
+                <i class="bi bi-plus-circle"></i>
+                <span>发起调研</span>
+            </a>
+            <a href="templates.html" class="nav-item">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>模板中心</span>
+            </a>
+            <a href="reports.html" class="nav-item">
+                <i class="bi bi-bar-chart"></i>
+                <span>报告中心</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>调研管理</h1>
+            </div>
+            <a href="create-survey-step1.html" class="btn btn-primary">
+                <i class="bi bi-plus-lg"></i>
+                发起调研
+            </a>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-group">
+                <span class="filter-label">状态：</span>
+                <select class="filter-select">
+                    <option>全部</option>
+                    <option>收集中</option>
+                    <option>已完成</option>
+                    <option>草稿</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">场景：</span>
+                <select class="filter-select">
+                    <option>全部</option>
+                    <option>晋升评估</option>
+                    <option>转正评估</option>
+                    <option>新Leader</option>
+                    <option>绩效考核</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <span class="filter-label">时间：</span>
+                <select class="filter-select">
+                    <option>全部</option>
+                    <option>本月</option>
+                    <option>上月</option>
+                    <option>本季度</option>
+                </select>
+            </div>
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" placeholder="搜索被评估人姓名、工号...">
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card">
+            <div class="card-body">
+                <div class="survey-table">
+                    <div class="table-header">
+                        <span>调研信息</span>
+                        <span>场景</span>
+                        <span>进度</span>
+                        <span>截止时间</span>
+                        <span>状态</span>
+                        <span>操作</span>
+                    </div>
+
+                    <!-- Row 1 -->
+                    <div class="table-row">
+                        <div class="survey-info">
+                            <div class="survey-scene-icon scene-promotion">🔷</div>
+                            <div class="survey-details">
+                                <h4>张三 (10001)</h4>
+                                <p>技术部 P7 · 2026-03-24发起</p>
+                            </div>
+                        </div>
+                        <span style="font-size: 0.75rem;">晋升评估</span>
+                        <div class="progress-cell">
+                            <span class="progress-text"><strong>85%</strong> (17/20)</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill high" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <span class="deadline urgent">剩2天</span>
+                        <span class="status-badge status-active">
+                            <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
+                            收集中
+                        </span>
+                        <div class="action-btns">
+                            <button class="btn-icon" title="催办">
+                                <i class="bi bi-bell"></i>
+                            </button>
+                            <button class="btn-icon" title="查看">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Row 2 -->
+                    <div class="table-row">
+                        <div class="survey-info">
+                            <div class="survey-scene-icon scene-probation">🟢</div>
+                            <div class="survey-details">
+                                <h4>王五 (10003)</h4>
+                                <p>产品部 P5 · 2026-03-20发起</p>
+                            </div>
+                        </div>
+                        <span style="font-size: 0.75rem;">转正评估</span>
+                        <div class="progress-cell">
+                            <span class="progress-text"><strong>62%</strong> (5/8)</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill medium" style="width: 62%"></div>
+                            </div>
+                        </div>
+                        <span class="deadline">剩5天</span>
+                        <span class="status-badge status-active">
+                            <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
+                            收集中
+                        </span>
+                        <div class="action-btns">
+                            <button class="btn-icon" title="催办">
+                                <i class="bi bi-bell"></i>
+                            </button>
+                            <button class="btn-icon" title="查看">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Row 3 -->
+                    <div class="table-row">
+                        <div class="survey-info">
+                            <div class="survey-scene-icon scene-newleader">🔶</div>
+                            <div class="survey-details">
+                                <h4>赵经理 (10010)</h4>
+                                <p>技术部 P8 · 2026-03-18发起</p>
+                            </div>
+                        </div>
+                        <span style="font-size: 0.75rem;">新Leader</span>
+                        <div class="progress-cell">
+                            <span class="progress-text"><strong>40%</strong> (4/10)</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill low" style="width: 40%"></div>
+                            </div>
+                        </div>
+                        <span class="deadline">剩12天</span>
+                        <span class="status-badge status-active">
+                            <i class="bi bi-circle-fill" style="font-size: 6px;"></i>
+                            收集中
+                        </span>
+                        <div class="action-btns">
+                            <button class="btn-icon" title="催办">
+                                <i class="bi bi-bell"></i>
+                            </button>
+                            <button class="btn-icon" title="查看">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Row 4 -->
+                    <div class="table-row">
+                        <div class="survey-info">
+                            <div class="survey-scene-icon scene-performance">📊</div>
+                            <div class="survey-details">
+                                <h4>Q1绩效考核反馈</h4>
+                                <p>全员 · 2026-03-01发起</p>
+                            </div>
+                        </div>
+                        <span style="font-size: 0.75rem;">绩效考核</span>
+                        <div class="progress-cell">
+                            <span class="progress-text"><strong>100%</strong> (156/156)</span>
+                            <div class="progress-bar">
+                                <div class="progress-fill high" style="width: 100%"></div>
+                            </div>
+                        </div>
+                        <span class="deadline">已结束</span>
+                        <span class="status-badge status-completed">
+                            <i class="bi bi-check-circle-fill" style="font-size: 10px;"></i>
+                            已完成
+                        </span>
+                        <div class="action-btns">
+                            <button class="btn-icon" title="报告">
+                                <i class="bi bi-file-earmark-text"></i>
+                            </button>
+                            <button class="btn-icon" title="查看">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button class="page-btn"><i class="bi bi-chevron-left"></i></button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn">2</button>
+                    <button class="page-btn">3</button>
+                    <button class="page-btn"><i class="bi bi-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

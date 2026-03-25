@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>批量评估 - 360调研</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Header */
+        .app-header {
+            background: white;
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0.75rem 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .back-btn {
+            color: var(--gray-600);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+        }
+        
+        .header-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .header-progress {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .progress-mini {
+            width: 60px;
+            height: 6px;
+            background: var(--gray-200);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-mini-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+            width: 33%;
+        }
+        
+        /* Main Layout */
+        .main-container {
+            display: flex;
+            min-height: calc(100vh - 60px);
+        }
+        
+        /* Sidebar - Subject List */
+        .sidebar {
+            width: 110px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            padding: 0.75rem 0;
+            overflow-y: auto;
+            flex-shrink: 0;
+        }
+        
+        .sidebar-title {
+            font-size: 0.6875rem;
+            color: var(--gray-600);
+            padding: 0 0.75rem 0.5rem;
+            text-align: center;
+        }
+        
+        .subject-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0.75rem 0.5rem;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .subject-item.active {
+            background: var(--primary-light);
+            border-left-color: var(--primary);
+        }
+        
+        .subject-item.completed {
+            background: #f0fdf4;
+        }
+        
+        .subject-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.375rem;
+            position: relative;
+        }
+        
+        .subject-item.completed .subject-avatar {
+            background: var(--success);
+        }
+        
+        .subject-check {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 18px;
+            height: 18px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.625rem;
+            border: 2px solid white;
+        }
+        
+        .subject-name {
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--gray-800);
+            text-align: center;
+        }
+        
+        .subject-item.active .subject-name {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        .subject-progress {
+            font-size: 0.6875rem;
+            color: var(--gray-600);
+            margin-top: 0.125rem;
+        }
+        
+        /* Content Area */
+        .content-area {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            padding-bottom: 100px;
+        }
+        
+        /* Current Subject Header */
+        .subject-header {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .subject-header-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .subject-header-info {
+            flex: 1;
+        }
+        
+        .subject-header-name {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        
+        .subject-header-meta {
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+        }
+        
+        .subject-header-relation {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        /* Dimension Section */
+        .dimension-section {
+            margin-bottom: 1rem;
+        }
+        
+        .dimension-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+        }
+        
+        .dimension-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .dimension-progress {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            background: var(--gray-100);
+            padding: 0.25rem 0.625rem;
+            border-radius: 12px;
+        }
+        
+        /* Question Card */
+        .question-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .question-number {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.375rem;
+        }
+        
+        .question-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--gray-800);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        
+        /* Rating */
+        .rating-options {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        
+        .rating-option {
+            flex: 1;
+            aspect-ratio: 1;
+            max-width: 56px;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .rating-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        
+        .rating-option .number {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--gray-600);
+        }
+        
+        .rating-option.selected .number {
+            color: var(--primary);
+        }
+        
+        .rating-option .label {
+            font-size: 0.625rem;
+            color: var(--gray-600);
+            margin-top: 0.125rem;
+        }
+        
+        /* Subjective Questions */
+        .subjective-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .subjective-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .subjective-title i {
+            color: var(--warning);
+        }
+        
+        .text-question {
+            margin-bottom: 1.25rem;
+        }
+        
+        .text-question:last-child {
+            margin-bottom: 0;
+        }
+        
+        .text-question-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .text-question-label .icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+        }
+        
+        .icon-like {
+            background: #d1fae5;
+            color: #059669;
+        }
+        
+        .icon-suggest {
+            background: #dbeafe;
+            color: #2563eb;
+        }
+        
+        .icon-other {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+        
+        .text-question-hint {
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+            margin-bottom: 0.5rem;
+            margin-left: 1.75rem;
+        }
+        
+        .text-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            resize: vertical;
+            font-family: inherit;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            margin-top: 0.375rem;
+        }
+        
+        .char-count.warning {
+            color: var(--warning);
+        }
+        
+        /* Bottom Actions */
+        .bottom-actions {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--gray-200);
+            padding: 0.75rem 1rem;
+            display: flex;
+            gap: 0.75rem;
+            z-index: 100;
+        }
+        
+        .nav-btn {
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            border: 1px solid var(--gray-200);
+            background: white;
+            color: var(--gray-600);
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            cursor: pointer;
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .submit-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9375rem;
+            border: none;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .submit-btn.completed {
+            background: var(--success);
+        }
+        
+        /* Quick Tags */
+        .quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+            margin-left: 1.75rem;
+        }
+        
+        .quick-tag {
+            padding: 0.375rem 0.75rem;
+            background: var(--gray-100);
+            border-radius: 16px;
+            font-size: 0.8125rem;
+            color: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-tag:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 480px) {
+            .sidebar {
+                width: 90px;
+            }
+            
+            .subject-avatar {
+                width: 40px;
+                height: 40px;
+                font-size: 0.875rem;
+            }
+            
+            .subject-name {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="app-header">
+        <div class="header-content">
+            <a href="todo-list.html" class="back-btn">
+                <i class="bi bi-arrow-left"></i>
+                返回
+            </a>
+            <div class="header-title">Q2晋升评估</div>
+            <div class="header-progress">
+                <div class="progress-mini">
+                    <div class="progress-mini-fill" style="width: 33%"></div>
+                </div>
+                <span>1/3</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar - Subject List -->
+        <aside class="sidebar">
+            <div class="sidebar-title">待评估 (3人)</div>
+            
+            <div class="subject-item completed" onclick="switchSubject(0)">
+                <div class="subject-avatar">
+                    张
+                    <div class="subject-check"><i class="bi bi-check"></i></div>
+                </div>
+                <div class="subject-name">张三</div>
+                <div class="subject-progress">已完成</div>
+            </div>
+            
+            <div class="subject-item active" onclick="switchSubject(1)">
+                <div class="subject-avatar">李</div>
+                <div class="subject-name">李四</div>
+                <div class="subject-progress">进行中</div>
+            </div>
+            
+            <div class="subject-item" onclick="switchSubject(2)">
+                <div class="subject-avatar">王</div>
+                <div class="subject-name">王五</div>
+                <div class="subject-progress">待填写</div>
+            </div>
+        </aside>
+
+        <!-- Content Area -->
+        <main class="content-area">
+            <!-- Current Subject Header -->
+            <div class="subject-header">
+                <div class="subject-header-avatar">李</div>
+                <div class="subject-header-info">
+                    <div class="subject-header-name">李四</div>
+                    <div class="subject-header-meta">技术部 · P6 · 前端开发 · 入职2年</div>
+                </div>
+                <span class="subject-header-relation">平级评估</span>
+            </div>
+
+            <!-- Dimension 1: Professional Ability -->
+            <div class="dimension-section">
+                <div class="dimension-header">
+                    <h3 class="dimension-title">💼 专业能力</h3>
+                    <span class="dimension-progress">2/3 题</span>
+                </div>
+                
+                <div class="question-card">
+                    <div class="question-number">Q1 · 单选题</div>
+                    <div class="question-text">专业深度：被评估人在专业领域的深度和广度</div>
+                    <div class="rating-options">
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">1</span>
+                            <span class="label">不足</span>
+                        </div>
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">2</span>
+                            <span class="label">一般</span>
+                        </div>
+                        <div class="rating-option selected" onclick="selectRating(this)">
+                            <span class="number">3</span>
+                            <span class="label">良好</span>
+                        </div>
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">4</span>
+                            <span class="label">优秀</span>
+                        </div>
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">5</span>
+                            <span class="label">卓越</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="question-card">
+                    <div class="question-number">Q2 · 单选题</div>
+                    <div class="question-text">技术影响力：对团队技术选型和标准制定的影响</div>
+                    <div class="rating-options">
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">1</span>
+                            <span class="label">不足</span>
+                        </div>
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">2</span>
+                            <span class="label">一般</span>
+                        </div>
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">3</span>
+                            <span class="label">良好</span>
+                        </div>
+                        <div class="rating-option selected" onclick="selectRating(this)">
+                            <span class="number">4</span>
+                            <span class="label">优秀</span>
+                        </div>
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">5</span>
+                            <span class="label">卓越</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dimension 2: Leadership -->
+            <div class="dimension-section">
+                <div class="dimension-header">
+                    <h3 class="dimension-title">👑 领导力</h3>
+                    <span class="dimension-progress">1/2 题</span>
+                </div>
+                
+                <div class="question-card">
+                    <div class="question-number">Q3 · 单选题</div>
+                    <div class="question-text">团队协作：跨团队合作时的沟通和协调能力</div>
+                    <div class="rating-options">
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">1</span>
+                            <span class="label">不足</span>
+                        </div>
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">2</span>
+                            <span class="label">一般</span>
+                        </div>
+                        <div class="rating-option selected" onclick="selectRating(this)">
+                            <span class="number">3</span>
+                            <span class="label">良好</span>
+                        </div>
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">4</span>
+                            <span class="label">优秀</span>
+                        </div>
+                        <div class="rating-option" onclick="selectRating(this)">
+                            <span class="number">5</span>
+                            <span class="label">卓越</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subjective Questions -->
+            <div class="subjective-section">
+                <div class="subjective-title">
+                    <i class="bi bi-chat-square-text"></i>
+                    主观评价（长文本）
+                </div>
+                
+                <!-- Like -->
+                <div class="text-question">
+                    <div class="text-question-label">
+                        <span class="icon icon-like">👍</span>
+                        <span>优点/亮点</span>
+                    </div>
+                    <div class="text-question-hint">
+                        请分享被评估人令您印象深刻的优点或具体事例
+                    </div>
+                    <textarea class="text-input" placeholder="例如：张三在技术方案评审时总能提出独到见解，上次XX项目的技术选型..." oninput="updateCharCount(this)">李四在跨团队协作时非常主动，经常主动承担接口人角色，帮助上下游团队对齐方案。技术文档写得也很清晰，新人上手很快。</textarea>
+                    <div class="quick-tags">
+                        <span class="quick-tag" onclick="addTag(this)">技术能力强</span>
+                        <span class="quick-tag" onclick="addTag(this)">沟通顺畅</span>
+                        <span class="quick-tag" onclick="addTag(this)">文档优秀</span>
+                        <span class="quick-tag" onclick="addTag(this)">积极主动</span>
+                    </div>
+                    <div class="char-count">85字 / 建议50-200字</div>
+                </div>
+                
+                <!-- Suggestion -->
+                <div class="text-question">
+                    <div class="text-question-label">
+                        <span class="icon icon-suggest">💡</span>
+                        <span>建议/改进点</span>
+                    </div>
+                    <div class="text-question-hint">
+                        请提出您认为被评估人可以提升的方面（选填，但对TA很有价值）
+                    </div>
+                    <textarea class="text-input" placeholder="例如：建议可以更主动地向上同步进展，让团队更了解项目状态..." oninput="updateCharCount(this)"></textarea>
+                    <div class="quick-tags">
+                        <span class="quick-tag" onclick="addTag(this)">向上管理</span>
+                        <span class="quick-tag" onclick="addTag(this)">时间管理</span>
+                        <span class="quick-tag" onclick="addTag(this)">决策果断</span>
+                        <span class="quick-tag" onclick="addTag(this)">团队管理</span>
+                    </div>
+                    <div class="char-count">0字 / 建议50-200字</div>
+                </div>
+                
+                <!-- Other Comments -->
+                <div class="text-question">
+                    <div class="text-question-label">
+                        <span class="icon icon-other">📝</span>
+                        <span>其他评价</span>
+                    </div>
+                    <div class="text-question-hint">
+                        任何想补充的评价或建议（选填）
+                    </div>
+                    <textarea class="text-input" placeholder="请输入其他评价..." oninput="updateCharCount(this)"></textarea>
+                    <div class="char-count">0字</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="bottom-actions">
+        <button class="nav-btn" onclick="prevSubject()">
+            <i class="bi bi-arrow-left"></i>
+            上一位
+        </button>
+        <button class="submit-btn" onclick="nextSubject()">
+            <span>提交并继续</span>
+            <i class="bi bi-arrow-right"></i>
+        </button>
+        <button class="nav-btn" onclick="nextSubject()">
+            下一位
+            <i class="bi bi-arrow-right"></i>
+        </button>
+    </div>
+
+    <script>
+        function selectRating(element) {
+            element.parentElement.querySelectorAll('.rating-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+        
+        function updateCharCount(textarea) {
+            const count = textarea.value.length;
+            const counter = textarea.parentElement.querySelector('.char-count');
+            counter.textContent = `${count}字`;
+            if (count > 0 && count < 50) {
+                counter.classList.add('warning');
+                counter.textContent += ' / 建议再写一些';
+            } else if (count > 200) {
+                counter.classList.add('warning');
+                counter.textContent += ' / 已超出建议长度';
+            } else {
+                counter.classList.remove('warning');
+            }
+        }
+        
+        function addTag(element) {
+            const textarea = element.parentElement.previousElementSibling;
+            const tagText = element.textContent;
+            if (!textarea.value.includes(tagText)) {
+                textarea.value += (textarea.value ? '，' : '') + tagText;
+                updateCharCount(textarea);
+            }
+        }
+        
+        function switchSubject(index) {
+            document.querySelectorAll('.subject-item').forEach((item, i) => {
+                item.classList.remove('active');
+                if (i === index) item.classList.add('active');
+            });
+        }
+        
+        function prevSubject() {
+            alert('切换到上一位');
+        }
+        
+        function nextSubject() {
+            alert('提交当前并切换到下一位');
+        }
+    </script>
+</body>
+</html>

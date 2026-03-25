@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>填写评估 - 360调研</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+        }
+        
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            padding-bottom: 100px;
+        }
+        
+        /* Header */
+        .survey-header {
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            padding: 1rem;
+            color: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+        
+        .back-btn {
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-size: 0.875rem;
+        }
+        
+        .scene-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.25rem 0.625rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+        }
+        
+        /* Progress Steps */
+        .progress-steps {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .step-dot {
+            flex: 1;
+            height: 4px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 2px;
+        }
+        
+        .step-dot.completed {
+            background: white;
+        }
+        
+        .step-dot.active {
+            background: rgba(255,255,255,0.6);
+        }
+        
+        /* Subject Card */
+        .subject-card {
+            background: white;
+            margin: -1.5rem 1rem 1rem;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        .subject-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .subject-info h2 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.125rem;
+        }
+        
+        .subject-info p {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            margin: 0;
+        }
+        
+        /* Anonymity Notice */
+        .anonymity-notice {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            margin: 0 1rem 1rem;
+        }
+        
+        /* Dimension Section */
+        .dimension-section {
+            padding: 0 1rem;
+        }
+        
+        .dimension-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        
+        .dimension-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .dimension-counter {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            background: var(--gray-100);
+            padding: 0.25rem 0.625rem;
+            border-radius: 20px;
+        }
+        
+        /* Question Card */
+        .question-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .question-number {
+            font-size: 0.75rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        
+        .question-text {
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--gray-800);
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+        
+        /* Rating */
+        .rating-options {
+            display: flex;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        
+        .rating-option {
+            flex: 1;
+            aspect-ratio: 1;
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .rating-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        
+        .rating-option .number {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--gray-600);
+        }
+        
+        .rating-option.selected .number {
+            color: var(--primary);
+        }
+        
+        .rating-option .label {
+            font-size: 0.625rem;
+            color: var(--gray-600);
+            margin-top: 0.25rem;
+        }
+        
+        .rating-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.6875rem;
+            color: var(--gray-600);
+        }
+        
+        /* Subjective Section */
+        .subjective-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .subjective-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--gray-100);
+        }
+        
+        .subjective-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+        
+        .icon-like { background: #d1fae5; }
+        .icon-suggest { background: #dbeafe; }
+        
+        .subjective-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+        
+        .subjective-desc {
+            font-size: 0.8125rem;
+            color: var(--gray-600);
+            margin-bottom: 0.75rem;
+        }
+        
+        /* Text Input */
+        .text-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+        
+        .text-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        .char-count {
+            text-align: right;
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            margin-top: 0.375rem;
+        }
+        
+        .char-count.warning {
+            color: var(--warning);
+        }
+        
+        /* Quick Tags */
+        .quick-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .quick-tag {
+            padding: 0.375rem 0.75rem;
+            background: var(--gray-100);
+            border-radius: 16px;
+            font-size: 0.8125rem;
+            color: var(--gray-700);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .quick-tag:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        /* Bottom Action */
+        .bottom-action {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid var(--gray-200);
+            padding: 1rem;
+            display: flex;
+            gap: 0.75rem;
+            z-index: 100;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 0.875rem;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--gray-200);
+            color: var(--gray-600);
+        }
+        
+        /* Refuse Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+        }
+        
+        .modal-overlay.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .modal-sheet {
+            background: white;
+            border-radius: 20px 20px 0 0;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 1.5rem;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+        
+        .modal-overlay.show .modal-sheet {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        
+        .modal-subtitle {
+            font-size: 0.875rem;
+            color: var(--gray-600);
+        }
+        
+        .refuse-options {
+            margin-bottom: 1rem;
+        }
+        
+        .refuse-option {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+        }
+        
+        .refuse-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        
+        .refuse-option input {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+        
+        .refuse-option span {
+            font-size: 0.875rem;
+            color: var(--gray-800);
+        }
+        
+        .refuse-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.75rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+            font-family: inherit;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+            width: 100%;
+        }
+        
+        .btn-cancel {
+            background: transparent;
+            color: var(--gray-600);
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Survey Header -->
+    <header class="survey-header">
+        <div class="header-top">
+            <a href="todo-list.html" class="back-btn">
+                <i class="bi bi-arrow-left"></i>
+                返回
+            </a>
+            <span class="scene-badge">🔷 晋升评估</span>
+        </div>
+        <div class="progress-steps">
+            <div class="step-dot completed"></div>
+            <div class="step-dot completed"></div>
+            <div class="step-dot active"></div>
+            <div class="step-dot"></div>
+        </div>
+    </header>
+
+    <!-- Subject Card -->
+    <div class="subject-card">
+        <div class="subject-avatar">张</div>
+        <div class="subject-info">
+            <h2>张三</h2>
+            <p>技术部 · P7 · 后端专家 · 入职3年</p>
+        </div>
+    </div>
+
+    <!-- Anonymity Notice -->
+    <div class="anonymity-notice">
+        <i class="bi bi-shield-check"></i>
+        <span>您的反馈完全匿名，请放心填写</span>
+    </div>
+
+    <!-- Dimension Section -->
+    <div class="dimension-section">
+        <div class="dimension-header">
+            <h3 class="dimension-title">专业能力</h3>
+            <span class="dimension-counter">2/3 题</span>
+        </div>
+
+        <!-- Question 1: Rating -->
+        <div class="question-card">
+            <div class="question-number">Q1</div>
+            <div class="question-text">专业深度：被评估人在专业领域的深度和广度</div>
+            <div class="rating-options">
+                <div class="rating-option" onclick="selectRating(this)">
+                    <span class="number">1</span>
+                    <span class="label">不足</span>
+                </div>
+                <div class="rating-option" onclick="selectRating(this)">
+                    <span class="number">2</span>
+                    <span class="label">一般</span>
+                </div>
+                <div class="rating-option selected" onclick="selectRating(this)">
+                    <span class="number">3</span>
+                    <span class="label">良好</span>
+                </div>
+                <div class="rating-option" onclick="selectRating(this)">
+                    <span class="number">4</span>
+                    <span class="label">优秀</span>
+                </div>
+                <div class="rating-option" onclick="selectRating(this)">
+                    <span class="number">5</span>
+                    <span class="label">卓越</span>
+                </div>
+            </div>
+            <div class="rating-labels">
+                <span>需改进</span>
+                <span>超出预期</span>
+            </div>
+        </div>
+
+        <!-- Question 2: Rating -->
+        <div class="question-card">
+            <div class="question-number">Q2</div>
+            <div class="question-text">技术影响力：对团队技术选型和标准制定的影响</div>
+            <div class="rating-options">
+                <div class="rating-option" onclick="selectRating(this)">
+                    <span class="number">1</span>
+                    <span class="label">不足</span>
+                </div>
+                <div class="rating-option" onclick="selectRating(this)">
+                    <span class="number">2</span>
+                    <span class="label">一般</span>
+                </div>
+                <div class="rating-option" onclick="selectRating(this)">
+                    <span class="number">3</span>
+                    <span class="label">良好</span>
+                </div>
+                <div class="rating-option selected" onclick="selectRating(this)">
+                    <span class="number">4</span>
+                    <span class="label">优秀</span>
+                </div>
+                <div class="rating-option" onclick="selectRating(this)">
+                    <span class="number">5</span>
+                    <span class="label">卓越</span>
+                </div>
+            </div>
+            <div class="rating-labels">
+                <span>需改进</span>
+                <span>超出预期</span>
+            </div>
+        </div>
+
+        <!-- Subjective: Like -->
+        <div class="subjective-card">
+            <div class="subjective-header">
+                <span class="subjective-icon icon-like">👍</span>
+                <span class="subjective-title">优点/亮点</span>
+            </div>
+            <div class="subjective-desc">
+                请分享被评估人令您印象深刻的优点或具体事例
+            </div>
+            <textarea class="text-input" placeholder="例如：张三在技术方案评审时总能提出独到见解，上次XX项目的技术选型..." oninput="updateCharCount(this)">张三在跨团队协作时非常主动，经常主动承担接口人角色，帮助上下游团队对齐方案。技术文档写得也很清晰。</textarea>
+            <div class="quick-tags">
+                <span class="quick-tag" onclick="addTag(this)">技术能力强</span>
+                <span class="quick-tag" onclick="addTag(this)">沟通顺畅</span>
+                <span class="quick-tag" onclick="addTag(this)">文档优秀</span>
+                <span class="quick-tag" onclick="addTag(this)">积极主动</span>
+                <span class="quick-tag" onclick="addTag(this)">业务理解深</span>
+            </div>
+            <div class="char-count">56字 / 建议50-200字</div>
+        </div>
+
+        <!-- Subjective: Suggestion -->
+        <div class="subjective-card">
+            <div class="subjective-header">
+                <span class="subjective-icon icon-suggest">💡</span>
+                <span class="subjective-title">建议/改进点</span>
+            </div>
+            <div class="subjective-desc">
+                请提出您认为被评估人可以提升的方面（选填，但对TA很有价值）
+            </div>
+            <textarea class="text-input" placeholder="例如：建议可以更主动地向上同步进展，让团队更了解项目状态..." oninput="updateCharCount(this)"></textarea>
+            <div class="quick-tags">
+                <span class="quick-tag" onclick="addTag(this)">向上管理</span>
+                <span class="quick-tag" onclick="addTag(this)">时间管理</span>
+                <span class="quick-tag" onclick="addTag(this)">决策果断</span>
+                <span class="quick-tag" onclick="addTag(this)"> delegation</span>
+            </div>
+            <div class="char-count">0字 / 选填</div>
+        </div>
+    </div>
+
+    <!-- Bottom Action -->
+    <div class="bottom-action">
+        <button class="btn btn-outline" onclick="showRefuseModal()">
+            拒绝填写
+        </button>
+        <button class="btn btn-primary" onclick="goToNext()">
+            下一维度
+            <i class="bi bi-arrow-right"></i>
+        </button>
+    </div>
+
+    <!-- Refuse Modal -->
+    <div class="modal-overlay" id="refuseModal">
+        <div class="modal-sheet">
+            <div class="modal-header">
+                <h3 class="modal-title">拒绝填写</h3>
+                <p class="modal-subtitle">请选择拒绝原因，帮助我们改进</p>
+            </div>
+            <div class="refuse-options">
+                <label class="refuse-option">
+                    <input type="radio" name="refuse-reason">
+                    <span>不了解被评估人，无法给出评价</span>
+                </label>
+                <label class="refuse-option">
+                    <input type="radio" name="refuse-reason">
+                    <span>与被评估人存在利益冲突</span>
+                </label>
+                <label class="refuse-option">
+                    <input type="radio" name="refuse-reason">
+                    <span>近期工作繁忙，确实没有时间</span>
+                </label>
+                <label class="refuse-option selected">
+                    <input type="radio" name="refuse-reason" checked>
+                    <span>其他原因</span>
+                </label>
+            </div>
+            <textarea class="refuse-textarea" placeholder="请简要说明原因（可选）"></textarea>
+            <button class="btn btn-danger" onclick="submitRefuse()">确认拒绝</button>
+            <button class="btn btn-cancel" onclick="hideRefuseModal()">取消</button>
+        </div>
+    </div>
+
+    <script>
+        function selectRating(element) {
+            element.parentElement.querySelectorAll('.rating-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+        }
+        
+        function updateCharCount(textarea) {
+            const count = textarea.value.length;
+            const counter = textarea.parentElement.querySelector('.char-count');
+            counter.textContent = `${count}字 / 建议50-200字`;
+            if (count > 0 && count < 50) {
+                counter.classList.add('warning');
+            } else if (count > 200) {
+                counter.classList.add('warning');
+            } else {
+                counter.classList.remove('warning');
+            }
+        }
+        
+        function addTag(element) {
+            const textarea = element.parentElement.previousElementSibling;
+            const tagText = element.textContent;
+            if (!textarea.value.includes(tagText)) {
+                textarea.value += (textarea.value ? '，' : '') + tagText;
+                updateCharCount(textarea);
+            }
+        }
+
+        function showRefuseModal() {
+            document.getElementById('refuseModal').classList.add('show');
+        }
+
+        function hideRefuseModal() {
+            document.getElementById('refuseModal').classList.remove('show');
+        }
+
+        function submitRefuse() {
+            alert('已提交拒绝申请');
+            hideRefuseModal();
+            location.href = 'todo-list.html';
+        }
+
+        function goToNext() {
+            alert('进入下一维度');
+        }
+
+        document.querySelectorAll('.refuse-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.refuse-option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                this.classList.add('selected');
+                this.querySelector('input').checked = true;
+            });
+        });
+    </script>
+</body>
+</html>

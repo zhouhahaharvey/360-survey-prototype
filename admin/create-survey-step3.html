@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配置通知 - 360调研系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        
+        .sidebar-brand {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-brand i {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--gray-800);
+        }
+        
+        .nav-menu {
+            padding: 1rem 0;
+        }
+        
+        .nav-item {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        .main-content {
+            margin-left: 240px;
+            padding: 2rem;
+        }
+        
+        .page-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        
+        .wizard-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .step-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .step-item.active .step-number {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .step-item.completed .step-number {
+            background: var(--success);
+            color: white;
+        }
+        
+        .step-item.pending .step-number {
+            background: var(--gray-200);
+            color: var(--gray-600);
+        }
+        
+        .step-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .step-item.active .step-label {
+            color: var(--primary);
+        }
+        
+        .step-divider {
+            width: 60px;
+            height: 2px;
+            background: var(--gray-200);
+            margin: 0 1rem;
+        }
+        
+        .step-divider.completed {
+            background: var(--success);
+        }
+        
+        .card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .card-title {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-subtitle {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-label span {
+            color: var(--gray-600);
+            font-weight: normal;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+        
+        textarea.form-control {
+            min-height: 200px;
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+        
+        .form-text {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            margin-top: 0.375rem;
+        }
+        
+        .form-text code {
+            background: var(--gray-100);
+            padding: 0.125rem 0.25rem;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        
+        /* Variable Tags */
+        .variable-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        
+        .variable-tag {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .variable-tag:hover {
+            border-color: var(--primary);
+        }
+        
+        /* Preview Card */
+        .preview-card {
+            background: #f8fafc;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .preview-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            margin-bottom: 0.75rem;
+        }
+        
+        .preview-content {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            font-size: 0.875rem;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        
+        /* Settings */
+        .settings-group {
+            border-top: 1px solid var(--gray-200);
+            padding-top: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+        }
+        
+        .setting-info h4 {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--gray-800);
+            margin-bottom: 0.125rem;
+        }
+        
+        .setting-info p {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            margin: 0;
+        }
+        
+        /* Toggle */
+        .toggle {
+            width: 48px;
+            height: 26px;
+            background: var(--gray-200);
+            border-radius: 13px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .toggle.active {
+            background: var(--primary);
+        }
+        
+        .toggle::after {
+            content: '';
+            width: 22px;
+            height: 22px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: transform 0.2s;
+        }
+        
+        .toggle.active::after {
+            transform: translateX(22px);
+        }
+        
+        .card-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--gray-200);
+            color: var(--gray-600);
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-360"></i>
+            <span>360调研系统</span>
+        </div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <i class="bi bi-speedometer2"></i>
+                <span>仪表盘</span>
+            </a>
+            <a href="survey-list.html" class="nav-item">
+                <i class="bi bi-clipboard-check"></i>
+                <span>调研管理</span>
+            </a>
+            <a href="create-survey-step1.html" class="nav-item active">
+                <i class="bi bi-plus-circle"></i>
+                <span>发起调研</span>
+            </a>
+            <a href="templates.html" class="nav-item">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>模板中心</span>
+            </a>
+            <a href="reports.html" class="nav-item">
+                <i class="bi bi-bar-chart"></i>
+                <span>报告中心</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>发起调研</h1>
+            </div>
+        </div>
+
+        <!-- Wizard Steps -->
+        <div class="wizard-steps">
+            <div class="step-item completed">
+                <div class="step-number"><i class="bi bi-check"></i></div>
+                <span class="step-label">选择场景</span>
+            </div>
+            <div class="step-divider completed"></div>
+            <div class="step-item completed">
+                <div class="step-number"><i class="bi bi-check"></i></div>
+                <span class="step-label">导入人员</span>
+            </div>
+            <div class="step-divider completed"></div>
+            <div class="step-item active">
+                <div class="step-number">3</div>
+                <span class="step-label">配置通知</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item pending">
+                <div class="step-number">4</div>
+                <span class="step-label">确认发起</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">配置通知消息</h3>
+                <p class="card-subtitle">自定义发送给评估人的邀请消息，支持变量替换</p>
+            </div>
+            <div class="card-body">
+                <!-- Deadline -->
+                <div class="form-group">
+                    <label class="form-label">
+                        截止时间 <span>（评估人需在此时间前完成填写）</span>
+                    </label>
+                    <input type="datetime-local" class="form-control" id="deadline" 
+                           value="2026-04-15T18:00">
+                </div>
+
+                <!-- Message Template -->
+                <div class="form-group">
+                    <label class="form-label">邀请消息内容</label>
+                    <textarea class="form-control" id="messageTemplate">【晋升评估邀请】
+
+{{user_name}}，您好！
+
+{{subject_name}}（{{subject_dept}}）正在参与晋升评估，诚邀您作为TA的{{relationship}}提供反馈。
+
+⏰ 请在 {{ddl_date}} 前完成填写
+📊 预计用时：10-15分钟
+🔒 您的反馈将{{anonymity_mode}}
+
+[立即填写] {{survey_link}}
+
+感谢您对人才发展的支持！
+—— HR团队</textarea>
+                    <div class="form-text">
+                        点击下列变量可插入到消息中：
+                    </div>
+                    <div class="variable-tags">
+                        <span class="variable-tag" onclick="insertVariable('{{user_name}}')">{{user_name}}</span>
+                        <span class="variable-tag" onclick="insertVariable('{{subject_name}}')">{{subject_name}}</span>
+                        <span class="variable-tag" onclick="insertVariable('{{subject_dept}}')">{{subject_dept}}</span>
+                        <span class="variable-tag" onclick="insertVariable('{{relationship}}')">{{relationship}}</span>
+                        <span class="variable-tag" onclick="insertVariable('{{ddl_date}}')">{{ddl_date}}</span>
+                        <span class="variable-tag" onclick="insertVariable('{{remaining_days}}')">{{remaining_days}}</span>
+                        <span class="variable-tag" onclick="insertVariable('{{anonymity_mode}}')">{{anonymity_mode}}</span>
+                        <span class="variable-tag" onclick="insertVariable('{{survey_link}}')">{{survey_link}}</span>
+                    </div>
+                </div>
+
+                <!-- Preview -->
+                <div class="preview-card">
+                    <div class="preview-header">
+                        <i class="bi bi-eye"></i>
+                        消息预览
+                    </div>
+                    <div class="preview-content" id="previewContent">
+【晋升评估邀请】
+
+李明，您好！
+
+张三（技术部）正在参与晋升评估，诚邀您作为TA的平级提供反馈。
+
+⏰ 请在 2026年4月15日 前完成填写
+📊 预计用时：10-15分钟
+🔒 您的反馈将完全匿名
+
+[立即填写] https://survey.company.com/s/abc123
+
+感谢您对人才发展的支持！
+—— HR团队
+                    </div>
+                </div>
+
+                <!-- Settings -->
+                <div class="settings-group">
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>匿名评估</h4>
+                            <p>评估人的身份对所有人（包括HRBP）不可见</p>
+                        </div>
+                        <div class="toggle active" onclick="toggleSwitch(this)"></div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>自动催办</h4>
+                            <p>截止前3天和1天自动发送提醒</p>
+                        </div>
+                        <div class="toggle active" onclick="toggleSwitch(this)"></div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>允许拒绝填写</h4>
+                            <p>评估人可选择拒绝并说明原因</p>
+                        </div>
+                        <div class="toggle active" onclick="toggleSwitch(this)"></div>
+                    </div>
+                    <div class="setting-item">
+                        <div class="setting-info">
+                            <h4>分批推送</h4>
+                            <p>避免集中推送造成信息轰炸</p>
+                        </div>
+                        <div class="toggle" onclick="toggleSwitch(this)"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-footer">
+                <button class="btn btn-outline" onclick="history.back()">
+                    <i class="bi bi-arrow-left"></i>
+                    上一步
+                </button>
+                <button class="btn btn-primary" onclick="goToStep4()">
+                    下一步：确认发起
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        function insertVariable(variable) {
+            const textarea = document.getElementById('messageTemplate');
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            
+            textarea.value = text.substring(0, start) + variable + text.substring(end);
+            updatePreview();
+        }
+
+        function updatePreview() {
+            const template = document.getElementById('messageTemplate').value;
+            const preview = template
+                .replace(/{{user_name}}/g, '李明')
+                .replace(/{{subject_name}}/g, '张三')
+                .replace(/{{subject_dept}}/g, '技术部')
+                .replace(/{{relationship}}/g, '平级')
+                .replace(/{{ddl_date}}/g, '2026年4月15日')
+                .replace(/{{remaining_days}}/g, '5天')
+                .replace(/{{anonymity_mode}}/g, '完全匿名')
+                .replace(/{{survey_link}}/g, 'https://survey.company.com/s/abc123');
+            
+            document.getElementById('previewContent').textContent = preview;
+        }
+
+        function toggleSwitch(element) {
+            element.classList.toggle('active');
+        }
+
+        document.getElementById('messageTemplate').addEventListener('input', updatePreview);
+        document.getElementById('deadline').addEventListener('change', updatePreview);
+
+        function goToStep4() {
+            window.location.href = 'create-survey-step4.html';
+        }
+    </script>
+</body>
+</html>

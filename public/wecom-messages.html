@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企微消息模板预览 - 符合实际能力</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --gray-50: #f9fafb;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+            --wechat-bg: #f5f5f5;
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .page-subtitle {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+        
+        .alert-box {
+            background: #fef3c7;
+            border: 1px solid #fcd34d;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        
+        .alert-box i {
+            color: #d97706;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        
+        .alert-content h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 0.25rem;
+        }
+        
+        .alert-content p {
+            font-size: 0.75rem;
+            color: #a16207;
+            margin: 0;
+        }
+        
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 2rem;
+        }
+        
+        .phone-mockup {
+            background: #1a1a1a;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+        }
+        
+        .phone-screen {
+            background: var(--wechat-bg);
+            border-radius: 28px;
+            overflow: hidden;
+            min-height: 650px;
+        }
+        
+        .phone-notch {
+            height: 28px;
+            background: #ededed;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.625rem;
+            color: #666;
+        }
+        
+        .phone-header {
+            background: #ededed;
+            padding: 0.5rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #d9d9d9;
+        }
+        
+        .phone-time {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #000;
+        }
+        
+        .phone-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #000;
+        }
+        
+        .phone-content {
+            padding: 1rem;
+        }
+        
+        /* WeChat Service Account Header */
+        .service-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        
+        .service-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        
+        .service-info h4 {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 0.125rem;
+        }
+        
+        .service-info p {
+            font-size: 0.75rem;
+            color: #888;
+            margin: 0;
+        }
+        
+        .msg-time {
+            text-align: center;
+            font-size: 0.75rem;
+            color: #999;
+            margin: 1rem 0;
+        }
+        
+        /* Template Card - Text Notice */
+        .template-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .card-source {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            padding: 0.5rem 0.875rem;
+            font-size: 0.75rem;
+            color: #576b95;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .card-main {
+            padding: 0.875rem;
+        }
+        
+        .card-title {
+            font-size: 1.0625rem;
+            font-weight: 600;
+            color: #000;
+            line-height: 1.4;
+            margin-bottom: 0.25rem;
+        }
+        
+        .card-desc {
+            font-size: 0.9375rem;
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        .card-highlight {
+            background: #f7f7f7;
+            padding: 0.75rem;
+            margin: 0.75rem 0;
+            border-radius: 6px;
+        }
+        
+        .highlight-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #fa5151;
+            text-align: center;
+        }
+        
+        .highlight-desc {
+            font-size: 0.8125rem;
+            color: #666;
+            text-align: center;
+            margin-top: 0.25rem;
+        }
+        
+        .card-subtitle {
+            font-size: 0.9375rem;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+        
+        .card-detail {
+            background: #f7f7f7;
+            border-radius: 6px;
+            padding: 0.625rem 0.875rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .detail-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #333;
+            padding: 0.25rem 0;
+        }
+        
+        .detail-row i {
+            color: #576b95;
+            font-size: 0.875rem;
+        }
+        
+        .card-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem;
+            background: #f7f7f7;
+            border-top: 1px solid #e5e5e5;
+            color: #576b95;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        /* News Notice Card */
+        .news-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .news-image {
+            width: 100%;
+            height: 140px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+        
+        .news-content {
+            padding: 0.875rem;
+        }
+        
+        .news-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #000;
+            margin-bottom: 0.375rem;
+        }
+        
+        .news-desc {
+            font-size: 0.875rem;
+            color: #666;
+            line-height: 1.4;
+        }
+        
+        .news-list {
+            border-top: 1px solid #f0f0f0;
+            padding: 0.5rem 0.875rem;
+        }
+        
+        .news-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            font-size: 0.9375rem;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .news-item:last-child {
+            border-bottom: none;
+        }
+        
+        .news-item-key {
+            color: #888;
+            font-size: 0.875rem;
+        }
+        
+        .news-item-value {
+            color: #000;
+            font-weight: 500;
+        }
+        
+        /* Reminder Card */
+        .reminder-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            border-left: 4px solid #fa5151;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .reminder-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.625rem 0.875rem;
+            background: #fff5f5;
+            border-bottom: 1px solid #ffe0e0;
+        }
+        
+        .reminder-icon {
+            color: #fa5151;
+            font-size: 1.125rem;
+        }
+        
+        .reminder-title {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: #c41e3a;
+        }
+        
+        .reminder-body {
+            padding: 0.875rem;
+        }
+        
+        .reminder-text {
+            font-size: 0.9375rem;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 0.75rem;
+        }
+        
+        .reminder-list {
+            background: #f8f8f8;
+            border-radius: 6px;
+            padding: 0.625rem 0.875rem;
+        }
+        
+        .reminder-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.375rem 0;
+            font-size: 0.9375rem;
+            color: #333;
+        }
+        
+        .reminder-avatar {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.625rem;
+            font-weight: 600;
+        }
+        
+        .reminder-urgent {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            margin-top: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            background: #fff5f5;
+            border-radius: 6px;
+            font-size: 0.875rem;
+            color: #c41e3a;
+            font-weight: 500;
+        }
+        
+        /* Batch List Card */
+        .batch-list-card {
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .batch-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 0.875rem;
+            background: #f0f5ff;
+            border-bottom: 1px solid #e0e7ff;
+        }
+        
+        .batch-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+        }
+        
+        .batch-title {
+            flex: 1;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: #000;
+        }
+        
+        .batch-count {
+            background: var(--primary);
+            color: white;
+            padding: 0.125rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .batch-items {
+            padding: 0.5rem 0;
+        }
+        
+        .batch-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.625rem 0.875rem;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        
+        .batch-item:last-child {
+            border-bottom: none;
+        }
+        
+        .batch-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .batch-info {
+            flex: 1;
+        }
+        
+        .batch-name {
+            font-size: 0.9375rem;
+            font-weight: 500;
+            color: #000;
+            margin-bottom: 0.125rem;
+        }
+        
+        .batch-meta {
+            font-size: 0.75rem;
+            color: #888;
+        }
+        
+        .batch-btn {
+            padding: 0.375rem 0.75rem;
+            background: #f0f5ff;
+            color: var(--primary);
+            border-radius: 4px;
+            font-size: 0.8125rem;
+            font-weight: 500;
+        }
+        
+        .batch-footer {
+            padding: 0.75rem;
+            border-top: 1px solid #f0f0f0;
+        }
+        
+        .batch-action {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.625rem;
+            background: var(--primary);
+            color: white;
+            border-radius: 6px;
+            font-size: 0.9375rem;
+            font-weight: 500;
+        }
+        
+        .card-label {
+            font-size: 0.75rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .preview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="page-header">
+            <h1 class="page-title">📱 企微消息模板预览（符合实际能力）</h1>
+            <p class="page-subtitle">基于企业微信 template_card 实际限制设计</p>
+        </div>
+
+        <div class="alert-box">
+            <i class="bi bi-info-circle-fill"></i>
+            <div class="alert-content">
+                <h4>企微模板卡片限制说明</h4>
+                <p>• 文本通知型：只能有 1 个关键数据（emphasis_content） • 图文展示型：二级内容最多 4 条 • 不支持头像、多关键数据并排、彩色Header条</p>
+            </div>
+        </div>
+
+        <div class="preview-grid">
+            <!-- 初始邀请 - 文本通知型 -->
+            <div class="phone-mockup">
+                <div class="phone-screen">
+                    <div class="phone-notch">9:41</div>
+                    <div class="phone-header">
+                        <span style="font-size: 0.875rem;"><i class="bi bi-chevron-left"></i></span>
+                        <span class="phone-title">360人才调研</span>
+                        <span style="font-size: 0.875rem;"><i class="bi bi-three-dots"></i></span>
+                    </div>
+                    <div class="phone-content">
+                        <div class="msg-time">昨天 14:30</div>
+                        
+                        <div class="template-card">
+                            <div class="card-source">
+                                <i class="bi bi-building"></i>
+                                <span>🔷 晋升评估邀请</span>
+                            </div>
+                            <div class="card-main">
+                                <div class="card-title">张三的晋升评估</div>
+                                <div class="card-desc">技术部 · P7 · 后端专家</div>
+                                
+                                <div class="card-highlight">
+                                    <div class="highlight-title">⏰ 4月15日截止</div>
+                                    <div class="highlight-desc">预计用时 10-15 分钟</div>
+                                </div>
+                                
+                                <div class="card-detail">
+                                    <div class="detail-row">
+                                        <i class="bi bi-person-badge"></i>
+                                        <span>您的角色：<strong>平级评估人</strong></span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="bi bi-shield-check"></i>
+                                        <span>反馈将完全匿名处理</span>
+                                    </div>
+                                    <div class="detail-row">
+                                        <i class="bi bi-eye-slash"></i>
+                                        <span>被评估人不会知道您的身份</span>
+                                    </div>
+                                </div>
+                                
+                                <div style="font-size: 0.875rem; color: #666; line-height: 1.5;">
+                                    诚邀您作为平级对张三进行晋升评估，您的反馈将作为晋升决策的重要参考。
+                                </div>
+                            </div>
+                            <div class="card-btn">
+                                <span>立即填写</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </div>
+                        </div>
+
+                        <div class="card-label">模板类型：文本通知型 text_notice</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 图文展示型 - 更丰富的展示 -->
+            <div class="phone-mockup">
+                <div class="phone-screen">
+                    <div class="phone-notch">9:41</div>
+                    <div class="phone-header">
+                        <span style="font-size: 0.875rem;"><i class="bi bi-chevron-left"></i></span>
+                        <span class="phone-title">360人才调研</span>
+                        <span style="font-size: 0.875rem;"><i class="bi bi-three-dots"></i></span>
+                    </div>
+                    <div class="phone-content">
+                        <div class="msg-time">前天 10:15</div>
+                        
+                        <div class="news-card">
+                            <div class="news-image">🔷</div>
+                            <div class="news-content">
+                                <div class="news-title">Q2晋升评估 - 技术部</div>
+                                <div class="news-desc">本次评估涵盖专业能力、领导力、文化契合三个维度</div>
+                            </div>
+                            <div class="news-list">
+                                <div class="news-item">
+                                    <span class="news-item-key">被评估人</span>
+                                    <span class="news-item-value">张三</span>
+                                </div>
+                                <div class="news-item">
+                                    <span class="news-item-key">您的角色</span>
+                                    <span class="news-item-value">平级评估人</span>
+                                </div>
+                                <div class="news-item">
+                                    <span class="news-item-key">截止时间</span>
+                                    <span class="news-item-value" style="color: #fa5151;">4月15日</span>
+                                </div>
+                                <div class="news-item">
+                                    <span class="news-item-key">预计用时</span>
+                                    <span class="news-item-value">10-15分钟</span>
+                                </div>
+                            </div>
+                            <div class="card-btn">
+                                <span>开始评估</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </div>
+                        </div>
+
+                        <div class="card-label">模板类型：图文展示型 news_notice</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 催办消息 -->
+            <div class="phone-mockup">
+                <div class="phone-screen">
+                    <div class="phone-notch">9:41</div>
+                    <div class="phone-header">
+                        <span style="font-size: 0.875rem;"><i class="bi bi-chevron-left"></i></span>
+                        <span class="phone-title">360人才调研</span>
+                        <span style="font-size: 0.875rem;"><i class="bi bi-three-dots"></i></span>
+                    </div>
+                    <div class="phone-content">
+                        <div class="msg-time">今天 09:00</div>
+                        
+                        <div class="reminder-card">
+                            <div class="reminder-header">
+                                <i class="bi bi-clock-history reminder-icon"></i>
+                                <span class="reminder-title">评估即将截止提醒</span>
+                            </div>
+                            <div class="reminder-body">
+                                <div class="reminder-text">
+                                    李明，您还有 <strong>2位</strong> 同事的评估待完成，请及时填写：
+                                </div>
+                                <div class="reminder-list">
+                                    <div class="reminder-item">
+                                        <div class="reminder-avatar">张</div>
+                                        <span>张三（晋升评估）</span>
+                                    </div>
+                                    <div class="reminder-item">
+                                        <div class="reminder-avatar">王</div>
+                                        <span>王五（晋升评估）</span>
+                                    </div>
+                                </div>
+                                <div class="reminder-urgent">
+                                    <i class="bi bi-exclamation-circle-fill"></i>
+                                    <span>截止倒计时：剩 2 天</span>
+                                </div>
+                            </div>
+                            <div class="card-btn" style="background: #fff5f5; color: #c41e3a;">
+                                <span>立即完成</span>
+                                <i class="bi bi-arrow-right"></i>
+                            </div>
+                        </div>
+
+                        <div class="msg-time">3天前 18:00</div>
+                        <div style="background: white; border-radius: 8px; padding: 0.875rem; opacity: 0.8;">
+                            <div style="font-size: 0.875rem; color: #666;">
+                                【第一次提醒】您还有2份评估待完成，预计用时20分钟
+                            </div>
+                        </div>
+
+                        <div class="card-label">自动催办：截止前3天 + 截止前1天</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 批量评估消息 -->
+            <div class="phone-mockup">
+                <div class="phone-screen">
+                    <div class="phone-notch">9:41</div>
+                    <div class="phone-header">
+                        <span style="font-size: 0.875rem;"><i class="bi bi-chevron-left"></i></span>
+                        <span class="phone-title">360人才调研</span>
+                        <span style="font-size: 0.875rem;"><i class="bi bi-three-dots"></i></span>
+                    </div>
+                    <div class="phone-content">
+                        <div class="msg-time">昨天 10:00</div>
+                        
+                        <div class="batch-list-card">
+                            <div class="batch-header">
+                                <div class="batch-icon">🔷</div>
+                                <span class="batch-title">Q2晋升评估</span>
+                                <span class="batch-count">3人</span>
+                            </div>
+                            <div class="batch-items">
+                                <div class="batch-item">
+                                    <div class="batch-avatar">张</div>
+                                    <div class="batch-info">
+                                        <div class="batch-name">张三</div>
+                                        <div class="batch-meta">技术部 P7 · 后端专家</div>
+                                    </div>
+                                    <span class="batch-btn">评估</span>
+                                </div>
+                                <div class="batch-item">
+                                    <div class="batch-avatar">李</div>
+                                    <div class="batch-info">
+                                        <div class="batch-name">李四</div>
+                                        <div class="batch-meta">技术部 P6 · 前端开发</div>
+                                    </div>
+                                    <span class="batch-btn">评估</span>
+                                </div>
+                                <div class="batch-item">
+                                    <div class="batch-avatar">王</div>
+                                    <div class="batch-info">
+                                        <div class="batch-name">王五</div>
+                                        <div class="batch-meta">产品部 P6 · 产品经理</div>
+                                    </div>
+                                    <span class="batch-btn">评估</span>
+                                </div>
+                            </div>
+                            <div class="batch-footer">
+                                <div class="batch-action">
+                                    <i class="bi bi-layers"></i>
+                                    <span>批量填写（推荐）</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div style="font-size: 0.75rem; color: #999; text-align: center; margin-top: 0.5rem;">
+                            使用同一模板的评估支持批量填写
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发起调研 - 360调研系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-600: #4b5563;
+            --gray-800: #1f2937;
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--gray-50);
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 240px;
+            background: white;
+            border-right: 1px solid var(--gray-200);
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+        
+        .sidebar-brand {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .sidebar-brand i {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), #7c3aed);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.25rem;
+        }
+        
+        .sidebar-brand span {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--gray-800);
+        }
+        
+        .nav-menu {
+            padding: 1rem 0;
+        }
+        
+        .nav-item {
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+        
+        .nav-item i {
+            font-size: 1.125rem;
+            width: 24px;
+        }
+        
+        .main-content {
+            margin-left: 240px;
+            padding: 2rem;
+        }
+        
+        .page-header {
+            margin-bottom: 2rem;
+        }
+        
+        .page-title h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--gray-800);
+        }
+        
+        /* Wizard Steps */
+        .wizard-steps {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .step-number {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .step-item.active .step-number {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .step-item.completed .step-number {
+            background: #10b981;
+            color: white;
+        }
+        
+        .step-item.pending .step-number {
+            background: var(--gray-200);
+            color: var(--gray-600);
+        }
+        
+        .step-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .step-item.active .step-label {
+            color: var(--primary);
+        }
+        
+        .step-item.pending .step-label {
+            color: var(--gray-600);
+        }
+        
+        .step-divider {
+            width: 60px;
+            height: 2px;
+            background: var(--gray-200);
+            margin: 0 1rem;
+        }
+        
+        .step-divider.completed {
+            background: #10b981;
+        }
+        
+        /* Card */
+        .card {
+            background: white;
+            border-radius: 12px;
+            border: 1px solid var(--gray-200);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .card-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--gray-200);
+        }
+        
+        .card-title {
+            font-weight: 700;
+            font-size: 1.125rem;
+            color: var(--gray-800);
+            margin-bottom: 0.5rem;
+        }
+        
+        .card-subtitle {
+            color: var(--gray-600);
+            font-size: 0.875rem;
+        }
+        
+        .card-body {
+            padding: 1.5rem;
+        }
+        
+        /* Scene Cards */
+        .scene-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+        
+        .scene-card {
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 1.25rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+        
+        .scene-card:hover {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        
+        .scene-card.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+        
+        .scene-card.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            width: 24px;
+            height: 24px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        
+        .scene-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        
+        .scene-promotion .scene-icon { background: #dbeafe; }
+        .scene-probation .scene-icon { background: #d1fae5; }
+        .scene-newleader .scene-icon { background: #ffedd5; }
+        .scene-performance .scene-icon { background: #f3e8ff; }
+        .scene-culture .scene-icon { background: #fce7f3; }
+        
+        .scene-title {
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.25rem;
+        }
+        
+        .scene-desc {
+            font-size: 0.75rem;
+            color: var(--gray-600);
+            line-height: 1.5;
+        }
+        
+        .scene-meta {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.75rem;
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+        
+        .scene-meta span {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        /* Template Preview */
+        .template-preview {
+            background: var(--gray-50);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .template-preview h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--gray-800);
+            margin-bottom: 0.75rem;
+        }
+        
+        .dimension-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .dimension-tag {
+            background: white;
+            border: 1px solid var(--gray-200);
+            padding: 0.375rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            color: var(--gray-600);
+        }
+        
+        /* Buttons */
+        .card-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--gray-200);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 500;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4338ca;
+        }
+        
+        .btn-primary:disabled {
+            background: var(--gray-200);
+            color: var(--gray-600);
+            cursor: not-allowed;
+        }
+        
+        .btn-outline {
+            background: white;
+            border: 1px solid var(--gray-200);
+            color: var(--gray-600);
+        }
+        
+        .btn-outline:hover {
+            background: var(--gray-50);
+        }
+
+        @media (max-width: 768px) {
+            .scene-grid { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="bi bi-360"></i>
+            <span>360调研系统</span>
+        </div>
+        <nav class="nav-menu">
+            <a href="dashboard.html" class="nav-item">
+                <i class="bi bi-speedometer2"></i>
+                <span>仪表盘</span>
+            </a>
+            <a href="survey-list.html" class="nav-item">
+                <i class="bi bi-clipboard-check"></i>
+                <span>调研管理</span>
+            </a>
+            <a href="#" class="nav-item active">
+                <i class="bi bi-plus-circle"></i>
+                <span>发起调研</span>
+            </a>
+            <a href="templates.html" class="nav-item">
+                <i class="bi bi-file-earmark-text"></i>
+                <span>模板中心</span>
+            </a>
+            <a href="reports.html" class="nav-item">
+                <i class="bi bi-bar-chart"></i>
+                <span>报告中心</span>
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="page-header">
+            <div class="page-title">
+                <h1>发起调研</h1>
+            </div>
+        </div>
+
+        <!-- Wizard Steps -->
+        <div class="wizard-steps">
+            <div class="step-item active">
+                <div class="step-number">1</div>
+                <span class="step-label">选择场景</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item pending">
+                <div class="step-number">2</div>
+                <span class="step-label">导入人员</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item pending">
+                <div class="step-number">3</div>
+                <span class="step-label">配置通知</span>
+            </div>
+            <div class="step-divider"></div>
+            <div class="step-item pending">
+                <div class="step-number">4</div>
+                <span class="step-label">确认发起</span>
+            </div>
+        </div>
+
+        <!-- Scene Selection -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">选择评估场景</h3>
+                <p class="card-subtitle">不同场景拥有针对性的评估维度和题库</p>
+            </div>
+            <div class="card-body">
+                <div class="scene-grid">
+                    <div class="scene-card scene-promotion" onclick="selectScene(this, 'promotion')">
+                        <div class="scene-icon">🔷</div>
+                        <div class="scene-title">晋升评估</div>
+                        <div class="scene-desc">用于管理岗或高职级晋升前的人才评估，关注领导力、专业能力和发展潜力</div>
+                        <div class="scene-meta">
+                            <span><i class="bi bi-clock"></i> 10-15分钟</span>
+                            <span><i class="bi bi-people"></i> 上级/平级/下级</span>
+                        </div>
+                    </div>
+
+                    <div class="scene-card scene-probation" onclick="selectScene(this, 'probation')">
+                        <div class="scene-icon">🟢</div>
+                        <div class="scene-title">转正评估</div>
+                        <div class="scene-desc">试用期员工转正评估，关注岗位胜任力、文化融入和团队协作</div>
+                        <div class="scene-meta">
+                            <span><i class="bi bi-clock"></i> 8-12分钟</span>
+                            <span><i class="bi bi-people"></i> 上级/平级</span>
+                        </div>
+                    </div>
+
+                    <div class="scene-card scene-newleader" onclick="selectScene(this, 'newleader')">
+                        <div class="scene-icon">🔶</div>
+                        <div class="scene-title">新Leader考察</div>
+                        <div class="scene-desc">新任管理者考察期评估，重点收集团队反馈和管理潜质评价</div>
+                        <div class="scene-meta">
+                            <span><i class="bi bi-clock"></i> 12-18分钟</span>
+                            <span><i class="bi bi-people"></i> 上级/平级/下级</span>
+                        </div>
+                    </div>
+
+                    <div class="scene-card scene-performance" onclick="selectScene(this, 'performance')">
+                        <div class="scene-icon">📊</div>
+                        <div class="scene-title">绩效考核</div>
+                        <div class="scene-desc">周期性绩效评估的反馈收集，关注目标达成、协作能力和价值观</div>
+                        <div class="scene-meta">
+                            <span><i class="bi bi-clock"></i> 8-10分钟</span>
+                            <span><i class="bi bi-people"></i> 上级/平级(可选)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Template Preview (shown after selection) -->
+                <div class="template-preview" id="templatePreview" style="display: none;">
+                    <h4>模板维度预览</h4>
+                    <div class="dimension-list" id="dimensionList">
+                        <!-- Dynamic content -->
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <button class="btn btn-outline" onclick="history.back()">
+                    <i class="bi bi-arrow-left"></i>
+                    返回
+                </button>
+                <button class="btn btn-primary" id="nextBtn" disabled onclick="goToStep2()">
+                    下一步：导入人员
+                    <i class="bi bi-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let selectedScene = null;
+
+        const sceneDimensions = {
+            promotion: ['专业能力', '领导力', '文化契合', '发展潜力', '跨团队协作'],
+            probation: ['岗位胜任', '团队协作', '学习成长', '文化融入', '工作态度'],
+            newleader: ['管理能力', '团队反馈', '业务理解', '沟通协作', '决策能力'],
+            performance: ['目标达成', '协作能力', '价值观践行', '创新能力', '执行效率']
+        };
+
+        function selectScene(element, scene) {
+            // Remove selected from all
+            document.querySelectorAll('.scene-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            // Add selected to clicked
+            element.classList.add('selected');
+            selectedScene = scene;
+            
+            // Show preview
+            const preview = document.getElementById('templatePreview');
+            const list = document.getElementById('dimensionList');
+            preview.style.display = 'block';
+            
+            list.innerHTML = sceneDimensions[scene].map(dim => 
+                `<span class="dimension-tag">${dim}</span>`
+            ).join('');
+            
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function goToStep2() {
+            if (selectedScene) {
+                localStorage.setItem('selectedScene', selectedScene);
+                window.location.href = 'create-survey-step2.html';
+            }
+        }
+    </script>
+</body>
+</html>
